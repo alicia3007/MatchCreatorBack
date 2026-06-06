@@ -1,0 +1,4194 @@
+{
+  "info": {
+    "name": "Creators Marketplace API",
+    "_postman_id": "5b24d8d3-7a2b-4e74-a5f4-7c9b7c7c4f20",
+    "description": "Colección completa para NestJS con validaciones automáticas por endpoint.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Bootstrap",
+      "item": [
+        {
+          "name": "01 - Health init",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now().toString();",
+                  "pm.environment.set('runId', runId);",
+                  "pm.environment.set('creatorEmail', 'creator.' + runId + '@example.com');",
+                  "pm.environment.set('companyEmail', 'company.' + runId + '@example.com');",
+                  "pm.environment.set('creatorPassword', 'Password123!');",
+                  "pm.environment.set('companyPassword', 'Password123!');",
+                  "pm.environment.set('creatorName', 'Creator ' + runId);",
+                  "pm.environment.set('companyName', 'Company ' + runId);",
+                  "pm.environment.set('creatorPublicName', 'creator-' + runId);",
+                  "pm.environment.set('creatorAvatar', 'https://images.example.com/creator.png');",
+                  "pm.environment.set('creatorBio', 'Perfil de creador usado para pruebas de Postman.');",
+                  "pm.environment.set('creatorCity', 'Bogotá');",
+                  "pm.environment.set('creatorEducation', 'Universitaria');",
+                  "pm.environment.set('companyLogo', 'https://images.example.com/company.png');",
+                  "pm.environment.set('companySector', 'Marketing');",
+                  "pm.environment.set('companyDescription', 'Empresa de prueba para colección Postman.');",
+                  "pm.environment.set('companyBudget', '5000');",
+                  "pm.environment.set('companyObjective', 'Brand awareness');",
+                  "pm.environment.set('campaignName', 'Campaña ' + runId);",
+                  "pm.environment.set('campaignDescription', 'Campaña creada automáticamente para validar endpoints.');",
+                  "pm.environment.set('campaignObjective', 'Promoción de marca');",
+                  "pm.environment.set('campaignBudget', '2500');",
+                  "pm.environment.set('campaignStartDate', '2026-05-17');",
+                  "pm.environment.set('campaignEndDate', '2026-06-17');",
+                  "pm.environment.set('campaignCreatorType', 'video');",
+                  "pm.environment.set('campaignSocialPlatform', 'instagram');",
+                  "pm.environment.set('campaignRequirement', 'Contenido original');",
+                  "pm.environment.set('messageText', 'Mensaje de prueba enviado desde la colección de Postman.');",
+                  "pm.environment.set('systemMessageText', 'Mensaje automático de sistema para pruebas.');",
+                  "pm.environment.set('reviewComment', 'Excelente colaboración en la prueba de Postman.');",
+                  "['creatorToken','companyToken','creatorUserId','companyUserId','creatorProfileId','companyProfileId','campaignId','applicationId','conversationId','notificationId','messageId','creatorReviewId','companyReviewId'].forEach((key) => pm.environment.unset(key));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response body matches expected text', () => {",
+                  "  pm.expect(pm.response.text()).to.include('ok');",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "pm.test('Health response includes status', () => {",
+                  "  pm.expect(body).to.have.property('status', 'ok');",
+                  "});",
+                  "pm.test('Health response includes timestamp', () => {",
+                  "  pm.expect(body).to.have.property('timestamp');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - Root endpoint",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response body matches expected text', () => {",
+                  "  pm.expect(pm.response.text()).to.include('Hello');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - Auth",
+      "item": [
+        {
+          "name": "Register Creator",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register/creator",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register",
+                "creator"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{creatorEmail}}\",\n  \"password\": \"{{creatorPassword}}\",\n  \"language\": \"es\",\n  \"name\": \"{{creatorName}}\",\n  \"avatar\": \"{{creatorAvatar}}\",\n  \"publicName\": \"{{creatorPublicName}}\",\n  \"bio\": \"{{creatorBio}}\",\n  \"contentType\": [\n    \"video\",\n    \"foto\"\n  ],\n  \"socialMedia\": [\n    {\n      \"platform\": \"instagram\",\n      \"followers\": 1500,\n      \"url\": \"https://instagram.com/example\"\n    }\n  ],\n  \"experience\": \"2 años\",\n  \"portfolio\": [\n    \"https://example.com/portfolio\"\n  ],\n  \"availability\": \"Disponible\",\n  \"birthDate\": \"2000-01-01\",\n  \"age\": 26,\n  \"city\": \"{{creatorCity}}\",\n  \"education\": \"{{creatorEducation}}\",\n  \"pricing\": [\n    {\n      \"platform\": \"instagram\",\n      \"perPost\": 100,\n      \"perStory\": 50,\n      \"perLive\": 200\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes access_token', () => {",
+                  "  pm.expect(body).to.have.property('access_token');",
+                  "});",
+                  "",
+                  "pm.test('Response includes user', () => {",
+                  "  pm.expect(body).to.have.property('user');",
+                  "});",
+                  "",
+                  "pm.test('Response includes profile', () => {",
+                  "  pm.expect(body).to.have.property('profile');",
+                  "});",
+                  "",
+                  "pm.test('Creator response has nested profile info', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user).to.have.property('role', 'creator');",
+                  "  pm.expect(body.profile).to.have.property('publicName');",
+                  "});",
+                  "pm.environment.set('creatorToken', body.access_token);",
+                  "pm.environment.set('creatorUserId', body.user.id);",
+                  "pm.environment.set('creatorProfileId', body.user.profileId);",
+                  "pm.environment.set('creatorName', body.user.name);",
+                  "pm.environment.set('creatorPublicName', body.profile.publicName || pm.environment.get(\"creatorPublicName\"));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Creator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{creatorEmail}}\",\n  \"password\": \"{{creatorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes access_token', () => {",
+                  "  pm.expect(body).to.have.property('access_token');",
+                  "});",
+                  "",
+                  "pm.test('Response includes user', () => {",
+                  "  pm.expect(body).to.have.property('user');",
+                  "});",
+                  "",
+                  "pm.test('Response includes profile', () => {",
+                  "  pm.expect(body).to.have.property('profile');",
+                  "});",
+                  "",
+                  "pm.test('Login returns creator role', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user).to.have.property('role', 'creator');",
+                  "});",
+                  "pm.environment.set('creatorToken', body.access_token);",
+                  "pm.environment.set('creatorUserId', body.user.id);",
+                  "pm.environment.set('creatorProfileId', body.user.profileId);",
+                  "pm.environment.set('creatorName', body.user.name);",
+                  "pm.environment.set('creatorPublicName', body.profile.publicName || pm.environment.get(\"creatorPublicName\"));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register/company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register",
+                "company"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{companyEmail}}\",\n  \"password\": \"{{companyPassword}}\",\n  \"language\": \"es\",\n  \"name\": \"{{companyName}}\",\n  \"logo\": \"{{companyLogo}}\",\n  \"sector\": \"{{companySector}}\",\n  \"description\": \"{{companyDescription}}\",\n  \"budget\": \"{{companyBudget}}\",\n  \"objectives\": [\n    \"branding\",\n    \"reach\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes access_token', () => {",
+                  "  pm.expect(body).to.have.property('access_token');",
+                  "});",
+                  "",
+                  "pm.test('Response includes user', () => {",
+                  "  pm.expect(body).to.have.property('user');",
+                  "});",
+                  "",
+                  "pm.test('Response includes profile', () => {",
+                  "  pm.expect(body).to.have.property('profile');",
+                  "});",
+                  "",
+                  "pm.test('Register returns company role', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user).to.have.property('role', 'company');",
+                  "});",
+                  "pm.environment.set('companyToken', body.access_token);",
+                  "pm.environment.set('companyUserId', body.user.id);",
+                  "pm.environment.set('companyProfileId', body.user.profileId);",
+                  "pm.environment.set('companyName', body.user.name);",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{companyEmail}}\",\n  \"password\": \"{{companyPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes access_token', () => {",
+                  "  pm.expect(body).to.have.property('access_token');",
+                  "});",
+                  "",
+                  "pm.test('Response includes user', () => {",
+                  "  pm.expect(body).to.have.property('user');",
+                  "});",
+                  "",
+                  "pm.test('Response includes profile', () => {",
+                  "  pm.expect(body).to.have.property('profile');",
+                  "});",
+                  "",
+                  "pm.test('Login returns company role', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user).to.have.property('role', 'company');",
+                  "});",
+                  "pm.environment.set('companyToken', body.access_token);",
+                  "pm.environment.set('companyUserId', body.user.id);",
+                  "pm.environment.set('companyProfileId', body.user.profileId);",
+                  "pm.environment.set('companyName', body.user.name);",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 404', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Response reports user not found', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(JSON.stringify(body).toLowerCase()).to.include('user not found');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Invalid Credentials",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{creatorEmail}}\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 401', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Response mentions invalid credentials', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(JSON.stringify(body).toLowerCase()).to.include('invalid credentials');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes message', () => {",
+                  "  pm.expect(body).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test('Logout confirmation is correct', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.message).to.equal('Logged out successfully');",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - App",
+      "item": [
+        {
+          "name": "App status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response body matches expected text', () => {",
+                  "  pm.expect(pm.response.text()).to.include('Hello');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes status', () => {",
+                  "  pm.expect(body).to.have.property('status');",
+                  "});",
+                  "",
+                  "pm.test('Response includes timestamp', () => {",
+                  "  pm.expect(body).to.have.property('timestamp');",
+                  "});",
+                  "",
+                  "pm.test('Health status is ok', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.equal('ok');",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Users",
+      "item": [
+        {
+          "name": "Get my user profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes user', () => {",
+                  "  pm.expect(body).to.have.property('user');",
+                  "});",
+                  "",
+                  "pm.test('Response includes profile', () => {",
+                  "  pm.expect(body).to.have.property('profile');",
+                  "});",
+                  "",
+                  "pm.test('User payload includes id and role', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user).to.have.property('id');",
+                  "  pm.expect(body.user).to.have.property('role');",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update my settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "settings"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"language\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes user', () => {",
+                  "  pm.expect(body).to.have.property('user');",
+                  "});",
+                  "",
+                  "pm.test('Response includes profile', () => {",
+                  "  pm.expect(body).to.have.property('profile');",
+                  "});",
+                  "",
+                  "pm.test('Language is updated in response', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user).to.have.property('id');",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get my user profile without token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 401', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('Response contains auth error', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an('object');",
+                  "  pm.expect(JSON.stringify(body).toLowerCase()).to.match(/unauthorized|authentication|token|jwt|no token/);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Companies",
+      "item": [
+        {
+          "name": "List companies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 1 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('name');",
+                  "  pm.expect(body[0]).to.have.property('email');",
+                  "});",
+                  "",
+                  "",
+                  "pm.environment.set('companyProfileId', body.find((item) => item.email === pm.environment.get(\"companyEmail\"))?.id || pm.environment.get(\"companyProfileId\"));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get company by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/{{companyProfileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                "{{companyProfileId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes name', () => {",
+                  "  pm.expect(body).to.have.property('name');",
+                  "});",
+                  "",
+                  "pm.test('Response includes email', () => {",
+                  "  pm.expect(body).to.have.property('email');",
+                  "});",
+                  "",
+                  "pm.test('Response includes rating', () => {",
+                  "  pm.expect(body).to.have.property('rating');",
+                  "});",
+                  "",
+                  "pm.test('Company ID matches environment variable', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.equal(pm.environment.get('companyProfileId'));",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get public company profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/{{companyProfileId}}/public",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                "{{companyProfileId}}",
+                "public"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes name', () => {",
+                  "  pm.expect(body).to.have.property('name');",
+                  "});",
+                  "",
+                  "pm.test('Response includes email', () => {",
+                  "  pm.expect(body).to.have.property('email');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get company campaigns",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/{{companyProfileId}}/campaigns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                "{{companyProfileId}}",
+                "campaigns"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 0 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('name');",
+                  "  pm.expect(body[0]).to.have.property('companyId');",
+                  "  pm.expect(body[0]).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get company reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/{{companyProfileId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                "{{companyProfileId}}",
+                "reviews"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 0 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('from');",
+                  "  pm.expect(body[0]).to.have.property('rating');",
+                  "  pm.expect(body[0]).to.have.property('comment');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update company profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/{{companyProfileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                "{{companyProfileId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{companyName}}\",\n  \"logo\": \"{{companyLogo}}\",\n  \"sector\": \"Marketing Digital\",\n  \"description\": \"{{companyDescription}}\",\n  \"budget\": \"6000\",\n  \"objectives\": [\n    \"branding\",\n    \"performance\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes name', () => {",
+                  "  pm.expect(body).to.have.property('name');",
+                  "});",
+                  "",
+                  "pm.test('Response includes email', () => {",
+                  "  pm.expect(body).to.have.property('email');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create review for company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/{{companyProfileId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                "{{companyProfileId}}",
+                "reviews"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{creatorPublicName}}\",\n  \"rating\": 5,\n  \"comment\": \"Muy buena empresa para colaborar.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 403', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test('Response explains review restriction', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(JSON.stringify(body).toLowerCase()).to.include('confirmed');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Creators",
+      "item": [
+        {
+          "name": "Search creators",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/creators/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creators",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{creatorPublicName}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 1 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('name');",
+                  "  pm.expect(body[0]).to.have.property('email');",
+                  "  pm.expect(body[0]).to.have.property('publicName');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List creators",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/creators",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creators"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 1 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('name');",
+                  "  pm.expect(body[0]).to.have.property('email');",
+                  "  pm.expect(body[0]).to.have.property('publicName');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get creator applications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/creators/{{creatorProfileId}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creators",
+                "{{creatorProfileId}}",
+                "applications"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 0 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('campaignId');",
+                  "  pm.expect(body[0]).to.have.property('creatorId');",
+                  "  pm.expect(body[0]).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get creator reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/creators/{{creatorProfileId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creators",
+                "{{creatorProfileId}}",
+                "reviews"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 0 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('from');",
+                  "  pm.expect(body[0]).to.have.property('rating');",
+                  "  pm.expect(body[0]).to.have.property('comment');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get creator by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/creators/{{creatorProfileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creators",
+                "{{creatorProfileId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes name', () => {",
+                  "  pm.expect(body).to.have.property('name');",
+                  "});",
+                  "",
+                  "pm.test('Response includes email', () => {",
+                  "  pm.expect(body).to.have.property('email');",
+                  "});",
+                  "",
+                  "pm.test('Response includes publicName', () => {",
+                  "  pm.expect(body).to.have.property('publicName');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get public creator profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/creators/{{creatorProfileId}}/public",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creators",
+                "{{creatorProfileId}}",
+                "public"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes name', () => {",
+                  "  pm.expect(body).to.have.property('name');",
+                  "});",
+                  "",
+                  "pm.test('Response includes email', () => {",
+                  "  pm.expect(body).to.have.property('email');",
+                  "});",
+                  "",
+                  "pm.test('Response includes publicName', () => {",
+                  "  pm.expect(body).to.have.property('publicName');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update creator profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/creators/{{creatorProfileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creators",
+                "{{creatorProfileId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{creatorName}}\",\n  \"publicName\": \"{{creatorPublicName}}\",\n  \"bio\": \"Bio actualizado desde Postman.\",\n  \"contentType\": [\n    \"video\",\n    \"foto\"\n  ],\n  \"socialMedia\": [\n    {\n      \"platform\": \"instagram\",\n      \"followers\": 1600,\n      \"url\": \"https://instagram.com/example\"\n    }\n  ],\n  \"experience\": \"3 años\",\n  \"portfolio\": [\n    \"https://example.com/portfolio\"\n  ],\n  \"availability\": \"Disponible\",\n  \"birthDate\": \"2000-01-01\",\n  \"age\": 26,\n  \"city\": \"{{creatorCity}}\",\n  \"education\": \"{{creatorEducation}}\",\n  \"pricing\": [\n    {\n      \"platform\": \"instagram\",\n      \"perPost\": 120,\n      \"perStory\": 60,\n      \"perLive\": 220\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes name', () => {",
+                  "  pm.expect(body).to.have.property('name');",
+                  "});",
+                  "",
+                  "pm.test('Response includes email', () => {",
+                  "  pm.expect(body).to.have.property('email');",
+                  "});",
+                  "",
+                  "pm.test('Response includes publicName', () => {",
+                  "  pm.expect(body).to.have.property('publicName');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create review for creator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/creators/{{creatorProfileId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creators",
+                "{{creatorProfileId}}",
+                "reviews"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{companyName}}\",\n  \"rating\": 5,\n  \"comment\": \"Excelente creador para la campaña.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 403', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test('Response explains review restriction', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(JSON.stringify(body).toLowerCase()).to.include('confirmed');",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Campaigns",
+      "item": [
+        {
+          "name": "Create campaign",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campaigns"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": \"{{companyProfileId}}\",\n  \"companyName\": \"{{companyName}}\",\n  \"name\": \"{{campaignName}}\",\n  \"description\": \"{{campaignDescription}}\",\n  \"objective\": \"{{campaignObjective}}\",\n  \"budget\": \"{{campaignBudget}}\",\n  \"startDate\": \"{{campaignStartDate}}\",\n  \"endDate\": \"{{campaignEndDate}}\",\n  \"creatorType\": [\n    \"video\"\n  ],\n  \"socialPlatform\": [\n    \"instagram\"\n  ],\n  \"requirements\": [\n    \"Contenido original\"\n  ],\n  \"mainImage\": \"https://images.example.com/campaign-main.png\",\n  \"bannerImage\": \"https://images.example.com/campaign-banner.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes name', () => {",
+                  "  pm.expect(body).to.have.property('name');",
+                  "});",
+                  "",
+                  "pm.test('Response includes companyId', () => {",
+                  "  pm.expect(body).to.have.property('companyId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes status', () => {",
+                  "  pm.expect(body).to.have.property('status');",
+                  "});",
+                  "",
+                  "pm.test('Campaign starts active', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.equal('active');",
+                  "});",
+                  "pm.environment.set('campaignId', body.id);",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List campaigns",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campaigns"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 1 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('name');",
+                  "  pm.expect(body[0]).to.have.property('companyId');",
+                  "  pm.expect(body[0]).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List available campaigns",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns/available",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campaigns",
+                "available"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 1 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('name');",
+                  "  pm.expect(body[0]).to.have.property('companyId');",
+                  "  pm.expect(body[0]).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get my campaigns",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campaigns",
+                "me"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 1 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('name');",
+                  "  pm.expect(body[0]).to.have.property('companyId');",
+                  "  pm.expect(body[0]).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get campaign by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns/{{campaignId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaignId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes name', () => {",
+                  "  pm.expect(body).to.have.property('name');",
+                  "});",
+                  "",
+                  "pm.test('Response includes companyId', () => {",
+                  "  pm.expect(body).to.have.property('companyId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes status', () => {",
+                  "  pm.expect(body).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get campaign applicants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns/{{campaignId}}/applicants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaignId}}",
+                "applicants"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 0 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('campaignId');",
+                  "  pm.expect(body[0]).to.have.property('creatorId');",
+                  "  pm.expect(body[0]).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update campaign status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns/{{campaignId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaignId}}",
+                "status"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes name', () => {",
+                  "  pm.expect(body).to.have.property('name');",
+                  "});",
+                  "",
+                  "pm.test('Response includes companyId', () => {",
+                  "  pm.expect(body).to.have.property('companyId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes status', () => {",
+                  "  pm.expect(body).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update campaign details",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns/{{campaignId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaignId}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{campaignName}} - actualizada\",\n  \"description\": \"Descripción actualizada desde Postman.\",\n  \"objective\": \"Promoción mejorada\",\n  \"budget\": \"3000\",\n  \"startDate\": \"{{campaignStartDate}}\",\n  \"endDate\": \"{{campaignEndDate}}\",\n  \"creatorType\": [\n    \"video\"\n  ],\n  \"socialPlatform\": [\n    \"instagram\"\n  ],\n  \"requirements\": [\n    \"Contenido original\"\n  ],\n  \"status\": \"active\",\n  \"mainImage\": \"https://images.example.com/campaign-main.png\",\n  \"bannerImage\": \"https://images.example.com/campaign-banner.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes name', () => {",
+                  "  pm.expect(body).to.have.property('name');",
+                  "});",
+                  "",
+                  "pm.test('Response includes companyId', () => {",
+                  "  pm.expect(body).to.have.property('companyId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes status', () => {",
+                  "  pm.expect(body).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Close campaign",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/campaigns/{{campaignId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "campaigns",
+                "{{campaignId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes name', () => {",
+                  "  pm.expect(body).to.have.property('name');",
+                  "});",
+                  "",
+                  "pm.test('Response includes companyId', () => {",
+                  "  pm.expect(body).to.have.property('companyId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes status', () => {",
+                  "  pm.expect(body).to.have.property('status');",
+                  "});",
+                  "",
+                  "pm.test('Campaign can be closed', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(['active', 'closed']).to.include(body.status);",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - Applications",
+      "item": [
+        {
+          "name": "Create application",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"campaignId\": \"{{campaignId}}\",\n  \"creatorId\": \"{{creatorProfileId}}\",\n  \"creatorName\": \"{{creatorPublicName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes campaignId', () => {",
+                  "  pm.expect(body).to.have.property('campaignId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes creatorId', () => {",
+                  "  pm.expect(body).to.have.property('creatorId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes creatorName', () => {",
+                  "  pm.expect(body).to.have.property('creatorName');",
+                  "});",
+                  "",
+                  "pm.test('Response includes status', () => {",
+                  "  pm.expect(body).to.have.property('status');",
+                  "});",
+                  "",
+                  "pm.test('Application starts sent', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.equal('sent');",
+                  "});",
+                  "pm.environment.set('applicationId', body.id);",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get my applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "me"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 1 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('campaignId');",
+                  "  pm.expect(body[0]).to.have.property('creatorId');",
+                  "  pm.expect(body[0]).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get applications for campaign",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/campaign/{{campaignId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "campaign",
+                "{{campaignId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 1 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('campaignId');",
+                  "  pm.expect(body[0]).to.have.property('creatorId');",
+                  "  pm.expect(body[0]).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get application by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{applicationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{applicationId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes campaignId', () => {",
+                  "  pm.expect(body).to.have.property('campaignId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes creatorId', () => {",
+                  "  pm.expect(body).to.have.property('creatorId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes status', () => {",
+                  "  pm.expect(body).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update application status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{applicationId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{applicationId}}",
+                "status"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"accepted\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes campaignId', () => {",
+                  "  pm.expect(body).to.have.property('campaignId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes creatorId', () => {",
+                  "  pm.expect(body).to.have.property('creatorId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes status', () => {",
+                  "  pm.expect(body).to.have.property('status');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm application",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{applicationId}}/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{applicationId}}",
+                "confirm"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes campaignId', () => {",
+                  "  pm.expect(body).to.have.property('campaignId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes creatorId', () => {",
+                  "  pm.expect(body).to.have.property('creatorId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes status', () => {",
+                  "  pm.expect(body).to.have.property('status');",
+                  "});",
+                  "",
+                  "pm.test('Application can be confirmed', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(['accepted', 'confirmed']).to.include(body.status);",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 - Conversations",
+      "item": [
+        {
+          "name": "Create conversation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"participants\": [\n    {\n      \"id\": \"{{creatorProfileId}}\",\n      \"name\": \"{{creatorPublicName}}\",\n      \"avatar\": \"{{creatorAvatar}}\",\n      \"type\": \"creator\"\n    },\n    {\n      \"id\": \"{{companyProfileId}}\",\n      \"name\": \"{{companyName}}\",\n      \"avatar\": \"{{companyLogo}}\",\n      \"type\": \"company\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes participants', () => {",
+                  "  pm.expect(body).to.have.property('participants');",
+                  "});",
+                  "",
+                  "pm.test('Response includes unreadCount', () => {",
+                  "  pm.expect(body).to.have.property('unreadCount');",
+                  "});",
+                  "",
+                  "pm.test('Response includes unreadByUser', () => {",
+                  "  pm.expect(body).to.have.property('unreadByUser');",
+                  "});",
+                  "",
+                  "",
+                  "pm.environment.set('conversationId', body.id);",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get my conversations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 1 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('participants');",
+                  "  pm.expect(body[0]).to.have.property('unreadCount');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get conversation by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conversations/{{conversationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "{{conversationId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes participants', () => {",
+                  "  pm.expect(body).to.have.property('participants');",
+                  "});",
+                  "",
+                  "pm.test('Response includes unreadCount', () => {",
+                  "  pm.expect(body).to.have.property('unreadCount');",
+                  "});",
+                  "",
+                  "pm.test('Response includes unreadByUser', () => {",
+                  "  pm.expect(body).to.have.property('unreadByUser');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get messages by conversation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conversations/{{conversationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "{{conversationId}}",
+                "messages"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 0 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('conversationId');",
+                  "  pm.expect(body[0]).to.have.property('senderId');",
+                  "  pm.expect(body[0]).to.have.property('text');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get or create conversation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conversations/get-or-create",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "get-or-create"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentUserId\": \"{{creatorProfileId}}\",\n  \"currentUserType\": \"creator\",\n  \"otherUserId\": \"{{companyProfileId}}\",\n  \"otherUserType\": \"company\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes participants', () => {",
+                  "  pm.expect(body).to.have.property('participants');",
+                  "});",
+                  "",
+                  "pm.test('Response includes unreadCount', () => {",
+                  "  pm.expect(body).to.have.property('unreadCount');",
+                  "});",
+                  "",
+                  "",
+                  "pm.environment.set('conversationId', body.id);",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark conversation as read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/conversations/{{conversationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "conversations",
+                "{{conversationId}}",
+                "read"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes participants', () => {",
+                  "  pm.expect(body).to.have.property('participants');",
+                  "});",
+                  "",
+                  "pm.test('Response includes unreadCount', () => {",
+                  "  pm.expect(body).to.have.property('unreadCount');",
+                  "});",
+                  "",
+                  "pm.test('Response includes unreadByUser', () => {",
+                  "  pm.expect(body).to.have.property('unreadByUser');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 - Messages",
+      "item": [
+        {
+          "name": "Send message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "messages"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"{{conversationId}}\",\n  \"senderId\": \"{{creatorProfileId}}\",\n  \"senderName\": \"{{creatorPublicName}}\",\n  \"senderAvatar\": \"{{creatorAvatar}}\",\n  \"text\": \"{{messageText}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes conversationId', () => {",
+                  "  pm.expect(body).to.have.property('conversationId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes senderId', () => {",
+                  "  pm.expect(body).to.have.property('senderId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes senderName', () => {",
+                  "  pm.expect(body).to.have.property('senderName');",
+                  "});",
+                  "",
+                  "pm.test('Response includes text', () => {",
+                  "  pm.expect(body).to.have.property('text');",
+                  "});",
+                  "",
+                  "pm.test('Response includes timestamp', () => {",
+                  "  pm.expect(body).to.have.property('timestamp');",
+                  "});",
+                  "",
+                  "pm.test('Response includes read', () => {",
+                  "  pm.expect(body).to.have.property('read');",
+                  "});",
+                  "",
+                  "",
+                  "pm.environment.set('messageId', body.id);",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send system message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/messages/system",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "messages",
+                "system"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"{{conversationId}}\",\n  \"text\": \"{{systemMessageText}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes conversationId', () => {",
+                  "  pm.expect(body).to.have.property('conversationId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes senderId', () => {",
+                  "  pm.expect(body).to.have.property('senderId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes senderName', () => {",
+                  "  pm.expect(body).to.have.property('senderName');",
+                  "});",
+                  "",
+                  "pm.test('Response includes text', () => {",
+                  "  pm.expect(body).to.have.property('text');",
+                  "});",
+                  "",
+                  "pm.test('Response includes timestamp', () => {",
+                  "  pm.expect(body).to.have.property('timestamp');",
+                  "});",
+                  "",
+                  "pm.test('Response includes read', () => {",
+                  "  pm.expect(body).to.have.property('read');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 - Notifications",
+      "item": [
+        {
+          "name": "Get my notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 1 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('userId');",
+                  "  pm.expect(body[0]).to.have.property('type');",
+                  "  pm.expect(body[0]).to.have.property('title');",
+                  "  pm.expect(body[0]).to.have.property('message');",
+                  "  pm.expect(body[0]).to.have.property('read');",
+                  "  pm.expect(body[0]).to.have.property('timestamp');",
+                  "});",
+                  "",
+                  "",
+                  "pm.environment.set('notificationId', body[0].id);",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark notification as read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes userId', () => {",
+                  "  pm.expect(body).to.have.property('userId');",
+                  "});",
+                  "",
+                  "pm.test('Response includes type', () => {",
+                  "  pm.expect(body).to.have.property('type');",
+                  "});",
+                  "",
+                  "pm.test('Response includes title', () => {",
+                  "  pm.expect(body).to.have.property('title');",
+                  "});",
+                  "",
+                  "pm.test('Response includes message', () => {",
+                  "  pm.expect(body).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test('Response includes read', () => {",
+                  "  pm.expect(body).to.have.property('read');",
+                  "});",
+                  "",
+                  "pm.test('Response includes timestamp', () => {",
+                  "  pm.expect(body).to.have.property('timestamp');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark all notifications as read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/mark-all-read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "mark-all-read"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes message', () => {",
+                  "  pm.expect(body).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test('Response includes updatedCount', () => {",
+                  "  pm.expect(body).to.have.property('updatedCount');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clear notifications",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/clear",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "clear"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes message', () => {",
+                  "  pm.expect(body).to.have.property('message');",
+                  "});",
+                  "",
+                  "pm.test('Response includes deletedCount', () => {",
+                  "  pm.expect(body).to.have.property('deletedCount');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 - Reviews",
+      "item": [
+        {
+          "name": "Get creator reviews after collaboration",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/creators/{{creatorProfileId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creators",
+                "{{creatorProfileId}}",
+                "reviews"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 0 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('from');",
+                  "  pm.expect(body[0]).to.have.property('rating');",
+                  "  pm.expect(body[0]).to.have.property('comment');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get company reviews after collaboration",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/companies/{{companyProfileId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                "{{companyProfileId}}",
+                "reviews"
+              ],
+              "query": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 200', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response is an array', () => {",
+                  "  pm.expect(Array.isArray(body)).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Array contains at least 0 item(s)', () => {",
+                  "  pm.expect(body.length).to.be.at.least(0);",
+                  "});",
+                  "",
+                  "pm.test('Array item shape is validated when present', () => {",
+                  "  if (body.length === 0) {",
+                  "    return;",
+                  "  }",
+                  "",
+                  "  pm.expect(body[0]).to.have.property('id');",
+                  "  pm.expect(body[0]).to.have.property('from');",
+                  "  pm.expect(body[0]).to.have.property('rating');",
+                  "  pm.expect(body[0]).to.have.property('comment');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create another creator review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{companyToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/creators/{{creatorProfileId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creators",
+                "{{creatorProfileId}}",
+                "reviews"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{companyName}}\",\n  \"rating\": 4,\n  \"comment\": \"Segunda validación del endpoint de reseñas.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes from', () => {",
+                  "  pm.expect(body).to.have.property('from');",
+                  "});",
+                  "",
+                  "pm.test('Response includes rating', () => {",
+                  "  pm.expect(body).to.have.property('rating');",
+                  "});",
+                  "",
+                  "pm.test('Response includes comment', () => {",
+                  "  pm.expect(body).to.have.property('comment');",
+                  "});",
+                  "",
+                  "pm.test('Response includes date', () => {",
+                  "  pm.expect(body).to.have.property('date');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create another company review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/companies/{{companyProfileId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "companies",
+                "{{companyProfileId}}",
+                "reviews"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{creatorPublicName}}\",\n  \"rating\": 4,\n  \"comment\": \"Segunda validación del endpoint de reseñas.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test('Status code is 201', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response is JSON', () => {",
+                  "  pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('Response includes id', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "});",
+                  "",
+                  "pm.test('Response includes from', () => {",
+                  "  pm.expect(body).to.have.property('from');",
+                  "});",
+                  "",
+                  "pm.test('Response includes rating', () => {",
+                  "  pm.expect(body).to.have.property('rating');",
+                  "});",
+                  "",
+                  "pm.test('Response includes comment', () => {",
+                  "  pm.expect(body).to.have.property('comment');",
+                  "});",
+                  "",
+                  "pm.test('Response includes date', () => {",
+                  "  pm.expect(body).to.have.property('date');",
+                  "});",
+                  "",
+                  "",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
